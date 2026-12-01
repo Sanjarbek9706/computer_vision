@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b25">
+  <meta name="description" content="컴퓨터 비전 기반 공장 작업자 안전 모니터링 대시보드">
+  <title>FactoryWatch — 작업자 안전 모니터링</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="주 메뉴">
+      <a class="brand" href="#overview" aria-label="FactoryWatch 홈">
+        <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+        <span>Factory<span class="brand-accent">Watch</span><small>VISION CONTROL</small></span>
+      </a>
+      <p class="nav-label">작업 공간</p>
+      <nav class="nav-list">
+        <a class="nav-link active" href="#overview" aria-current="page"><span class="nav-icon">◫</span> 대시보드</a>
+        <a class="nav-link" href="#monitor"><span class="nav-icon">▣</span> 카메라 모니터링</a>
+        <a class="nav-link" href="#events"><span class="nav-icon">◎</span> 이벤트 <span class="nav-count" id="nav-event-count">3</span></a>
+        <a class="nav-link" href="#integration"><span class="nav-icon">⚙</span> 모델 연결</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-icon">i</div>
+          <strong>모델을 연결하시겠어요?</strong>
+          <p>학습된 모델의 API 주소를 입력하면 실제 분석 결과를 확인할 수 있습니다.</p>
+          <a href="#integration">연결 설정하기</a>
+        </div>
+        <div class="profile">
+          <span class="avatar">SM</span>
+          <span><strong>Sanjarbek</strong><small>관리자</small></span>
+          <span class="profile-more">···</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="메뉴 열기" aria-expanded="false">☰</button>
+        <div class="breadcrumb">작업 공간 <span>/</span> <strong>대시보드</strong></div>
+        <div class="top-actions">
+          <span class="clock" id="clock" aria-label="현재 시간"></span>
+          <span class="top-divider"></span>
+          <span class="top-avatar">SM</span>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> 컴퓨터 비전 플랫폼</div>
+            <h1>공장 작업자 <span>안전 모니터링</span></h1>
+            <p>카메라 영상과 AI 분석 결과를 한눈에 확인하세요.</p>
+          </div>
+          <div class="status-pill" id="system-status"><span class="status-dot"></span><span>데모 모드</span></div>
+        </section>
+
+        <div class="notice" role="status">
+          <span class="notice-icon">ⓘ</span>
+          <span><strong>데모 데이터입니다.</strong> 실제 분석은 모델 API를 연결한 뒤 ‘분석하기’를 누를 때만 실행됩니다. 카메라 영상은 자동으로 전송되지 않습니다.</span>
+          <a href="#integration">API 설정</a>
+        </div>
+
+        <section class="stats-grid" aria-label="현황">
+          <article class="stat-card"><div class="stat-top"><span>작업자</span><span class="stat-icon blue">♙</span></div><strong id="stat-workers">1</strong><small id="stat-workers-caption">데모 이미지 기준</small></article>
+          <article class="stat-card"><div class="stat-top"><span>안전모 착용</span><span class="stat-icon green">⬡</span></div><strong id="stat-helmet">1</strong><small id="stat-helmet-caption">데모 이미지 기준</small></article>
+          <article class="stat-card"><div class="stat-top"><span>경고</span><span class="stat-icon amber">!</span></div><strong id="stat-alerts">—</strong><small id="stat-alerts-caption">데모 이미지 기준</small></article>
+          <article class="stat-card"><div class="stat-top"><span>활성 카메라</span><span class="stat-icon violet">▣</span></div><strong id="stat-cameras">0</strong><small id="stat-cameras-caption">카메라 꺼짐</small></article>
+        </section>
+
+        <div class="content-grid">
+          <section class="panel monitor-panel" id="monitor">
+            <div class="panel-heading">
+              <div><span class="section-kicker">실시간 모니터링</span><h2>카메라 화면</h2></div>
+              <span class="source-badge" id="source-badge"><span></span> 데모 이미지</span>
+            </div>
+            <div class="feed-wrap" id="feed-wrap">
+              <img id="demo-feed" src="factory-assembly-corner-demo.webp" alt="작업장 구석의 카메라 시점에서 작업자 한 명이 녹색 궤도형 장비 한 대를 조립하는 데모 사진">
+              <img id="image-feed" alt="업로드한 이미지" hidden>
+              <video id="video-feed" autoplay playsinline muted hidden></video>
+              <canvas id="overlay" aria-hidden="true"></canvas>
+              <div class="feed-top"><span class="camera-label" id="camera-label"><span></span> 데모 화면 · A구역</span><span class="feed-time" id="feed-time">데모 이미지</span></div>
+              <div class="feed-bottom"><span id="feed-caption">생성된 데모 사진 · 실제 카메라 영상 아님</span><span class="feed-quality">HD</span></div>
+            </div>
+            <div class="feed-toolbar">
+              <div class="toolbar-left">
+                <button class="button button-primary" id="start-camera" type="button">카메라 켜기</button>
+                <button class="button button-secondary" id="upload-trigger" type="button">이미지 / 영상 업로드</button>
+                <input id="file-input" type="file" accept="image/*,video/*" hidden>
+                <button class="button button-quiet" id="reset-demo" type="button">데모 보기</button>
+              </div>
+              <button class="button button-dark" id="analyze" type="button">분석하기</button>
+            </div>
+            <p class="action-message" id="action-message" aria-live="polite">분석할 카메라 또는 파일을 선택하세요.</p>
+          </section>
+
+          <section class="panel activity-panel" id="events">
+            <div class="panel-heading">
+              <div><span class="section-kicker">활동 기록</span><h2>최근 이벤트</h2></div>
+              <span class="demo-chip" id="events-source">데모</span>
+            </div>
+            <div class="event-list" id="event-list"></div>
+            <div class="activity-footer"><span id="event-summary">데모 이벤트 3건</span><span class="legend-dot"></span><span>모델 분석 후 결과가 업데이트됩니다</span></div>
+          </section>
+        </div>
+
+        <section class="integration-panel" id="integration">
+          <div class="integration-graphic"><div class="graphic-ring ring-one"></div><div class="graphic-ring ring-two"></div><div class="graphic-core">⌘</div></div>
+          <div class="integration-copy"><span class="section-kicker">다음 단계</span><h2>컴퓨터 비전 모델 연결</h2><p>학습된 모델을 HTTP API로 실행하세요. 이 화면은 선택한 이미지 한 장을 전송하고 작업자 및 안전 장비 분석 결과를 표시합니다.</p></div>
+          <form class="api-form" id="api-form">
+            <label for="api-url">분석 API 주소</label>
+            <div class="api-input-row"><input id="api-url" type="url" placeholder="https://server.example.com/predict" autocomplete="url"><button class="button button-primary" type="submit">저장</button></div>
+            <small id="api-status">연결된 API가 없습니다</small>
+          </form>
+        </section>
+        <footer>FactoryWatch · Sanjarbek 컴퓨터 비전 프로젝트용 데모 프런트엔드</footer>
+      </div>
+    </main>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>
